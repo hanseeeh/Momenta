@@ -3,6 +3,7 @@
 :root {
   --background: #0b0b0c;
   --foreground: #f4f4f5;
+  --accent: #fbbf24;
 }
 
 @theme inline {
@@ -17,4 +18,36 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   user-select: none;
+}
+
+@layer components {
+  .btn-primary {
+    @apply rounded-full bg-amber-400 px-8 py-3 font-bold text-black transition hover:bg-amber-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-ghost {
+    @apply rounded-full border border-white/20 bg-white/5 px-5 py-2 font-medium transition hover:bg-white/15 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .chip {
+    @apply rounded-full border border-white/15 px-3 py-1.5 text-sm transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .chip-active {
+    @apply border-amber-400 bg-amber-400 font-semibold text-black hover:bg-amber-300;
+  }
+}
+
+.countdown {
+  animation: pop 1s ease-out both;
+}
+@keyframes pop {
+  0% { transform: scale(1.6); opacity: 0; }
+  20% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.85); opacity: 0.2; }
+}
+
+.flash {
+  animation: flash 450ms ease-out both;
+}
+@keyframes flash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
 }
