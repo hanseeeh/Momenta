@@ -55,6 +55,34 @@ export function playShutter() {
     });
 }
 
+/** Cetak satu gambar di ukuran fisik tertentu (inci), tanpa margin. */
+export function printImage(url: string, widthIn: number, heightIn: number) {
+  const style = document.createElement("style");
+  style.textContent = `
+    @page { size: ${widthIn}in ${heightIn}in; margin: 0; }
+    @media print {
+      body > *:not(#print-root) { display: none !important; }
+      #print-root { display: block !important; }
+    }`;
+  const root = document.createElement("div");
+  root.id = "print-root";
+  root.style.display = "none";
+  const img = new Image();
+  img.style.cssText = `width:${widthIn}in;height:${heightIn}in;display:block`;
+  root.appendChild(img);
+  document.head.appendChild(style);
+  document.body.appendChild(root);
+
+  const cleanup = () => {
+    style.remove();
+    root.remove();
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+  img.onload = () => window.print();
+  img.src = url;
+}
+
 export function toggleFullscreen() {
   if (document.fullscreenElement) void document.exitFullscreen();
   else void document.documentElement.requestFullscreen();

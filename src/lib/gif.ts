@@ -1,41 +1,39 @@
 import { GIFEncoder, applyPalette, quantize } from "gifenc";
 import { BOOTH } from "@/config/booth";
-import type { LayoutPreset } from "@/config/layouts";
-import { getSlots } from "@/config/layouts";
+import type { FrameDef, Rect } from "@/config/frames";
 import { drawCover, loadImage, type Photo } from "./compose";
-import { drawSticker, type PlacedSticker } from "./stickers";
+import type { PlacedSticker } from "./stickers";
+
+/** Jarak titik ke rect (0 kalau di dalam). */
+function distance(r: Rect, x: number, y: number) {
+  return Math.hypot(Math.max(r.x - x, 0, x - (r.x + r.width)), Math.max(r.y - y, 0, y - (r.y + r.height)));
+}
 
 /**
- * Tiap frame GIF = satu foto seukuran slot. Tiap stiker dipetakan ke slot terdekat
+ * Tiap frame GIF = satu foto, rasio slot pertama. Tiap stiker dipetakan ke slot terdekat
  * dari titik tengahnya, lalu digambar di semua frame di posisi relatif yang sama.
- * Frame overlay tidak ikut ke GIF karena desainnya untuk ukuran strip penuh.
+ * Overlay frame tidak ikut karena desainnya untuk ukuran cetak penuh.
  */
 export async function makeGif(
-  layout: LayoutPreset,
+  frame: FrameDef,
   photos: Photo[],
   filterCss: string,
   stickers: PlacedSticker[],
 ): Promise<Blob> {
-  const slots = getSlots(layout, photos.length);
-  const slotW = slots[0].width;
-  const slotH = slots[0].height;
-  const scale = Math.min(1, BOOTH.gif.maxWidth / slotW);
-  const w = Math.round(slotW * scale);
-  const h = Math.round(slotH * scale);
+  const ref = frame.slots[0];
+  const scale = Math.min(1, BOOTH.gif.maxWidth / ref.width);
+  const w = Math.round(ref.width * scale);
+  const h = Math.round(ref.height * scale);
 
-  const mapped = await Promise.all(
-    stickers.map(async (s) => {
-      // Slot terdekat dari titik tengah stiker (0 kalau di dalam slot).
-      const dist = (r: (typeof slots)[number]) =>
-        Math.hypot(
-          Math.max(r.x - s.x, 0, s.x - (r.x + r.width)),
-          Math.max(r.y - s.y, 0, s.y - (r.y + r.height)),
-        );
-      const slot = slots.reduce((a, b) => (dist(b) < dist(a) ? b : a));
-      const img = await loadImage(s.src);
-      return img ? { s, slot, img } : null;
-    }),
-  );
+  const mapped = (
+    await Promise.all(
+      stickers.map(async (s) => {
+        const slot = frame.slots.reduce((a, b) => (distance(b, s.x, s.y) < distance(a, s.x, s.y) ? b : a));
+        const img = await loadImage(s.src);
+        return img ? { s, slot, img } : null;
+      }),
+    )
+  ).filter((m) => m !== null);
 
   const canvas = document.createElement("canvas");
   canvas.width = w;
@@ -45,17 +43,19 @@ export async function makeGif(
 
   for (const photo of photos) {
     ctx.clearRect(0, 0, w, h);
-    drawCover(ctx, photo, { x: 0, y: 0, width: w, height: h }, filterCss);
-    for (const m of mapped) {
-      if (m) drawSticker(ctx, m.img, m.s, { x: m.slot.x, y: m.slot.y }, scale);
+    drawCover(ctx, photo.canvas, { x: 0, y: 0, width: w, height: h }, filterCss);
+    for (const { s, slot, img } of mapped) {
+      const k = w / slot.width;
+      ctx.save();
+      ctx.translate(((s.x - slot.x) / slot.width) * w, ((s.y - slot.y) / slot.height) * h);
+      ctx.rotate((s.rotation * Math.PI) / 180);
+      ctx.scale(s.scaleX * k, s.scaleY * k);
+      ctx.drawImage(img, -s.width / 2, -s.height / 2, s.width, s.height);
+      ctx.restore();
     }
     const { data } = ctx.getImageData(0, 0, w, h);
     const palette = quantize(data, 256);
-    gif.writeFrame(applyPalette(data, palette), w, h, {
-      palette,
-      delay: BOOTH.gif.frameDelayMs,
-    });
-    // Kasih napas ke UI di antara frame.
+    gif.writeFrame(applyPalette(data, palette), w, h, { palette, delay: BOOTH.gif.frameDelayMs });
     await new Promise((r) => setTimeout(r, 0));
   }
 

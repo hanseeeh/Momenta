@@ -1,11 +1,11 @@
-import type { LayoutPreset, Rect } from "@/config/layouts";
-import { getSlots } from "@/config/layouts";
+import type { FrameDef, Rect } from "@/config/frames";
 
-export type Photo = HTMLCanvasElement;
+/** Foto mentah (tidak di-mirror, tanpa filter) + data URL buat thumbnail. */
+export type Photo = { canvas: HTMLCanvasElement; url: string };
 
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
 
-/** Load gambar sekali; resolve null kalau file tidak ada (mis. frame belum dibuat). */
+/** Load gambar sekali; resolve null kalau file tidak ada. */
 export function loadImage(src: string): Promise<HTMLImageElement | null> {
   let p = imageCache.get(src);
   if (!p) {
@@ -26,49 +26,47 @@ export function grabFrame(video: HTMLVideoElement): Photo {
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
   canvas.getContext("2d")!.drawImage(video, 0, 0);
-  return canvas;
+  return { canvas, url: canvas.toDataURL("image/jpeg", 0.85) };
 }
 
 /** Gambar sumber ke rect tujuan dengan center-crop (setara object-fit: cover). */
 export function drawCover(
   ctx: CanvasRenderingContext2D,
-  src: CanvasImageSource & { width: number; height: number },
+  src: HTMLCanvasElement,
   dest: Rect,
   filterCss = "none",
 ) {
-  const srcRatio = src.width / src.height;
   const destRatio = dest.width / dest.height;
   let sw = src.width;
   let sh = src.height;
-  if (srcRatio > destRatio) sw = sh * destRatio;
+  if (sw / sh > destRatio) sw = sh * destRatio;
   else sh = sw / destRatio;
-  const sx = (src.width - sw) / 2;
-  const sy = (src.height - sh) / 2;
   ctx.save();
   ctx.filter = filterCss;
-  ctx.drawImage(src, sx, sy, sw, sh, dest.x, dest.y, dest.width, dest.height);
+  ctx.drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, dest.x, dest.y, dest.width, dest.height);
   ctx.restore();
 }
 
-/** Susun foto + frame jadi strip/grid ukuran output penuh. Stiker ditambah di editor. */
-export async function composeLayout(
-  layout: LayoutPreset,
+/** Foto di slot masing-masing + overlay frame, ukuran output penuh. Stiker ditambah di editor. */
+export async function composeFrame(
+  frame: FrameDef,
   photos: Photo[],
   filterCss: string,
-  frameSrc: string | null,
 ): Promise<HTMLCanvasElement> {
   const canvas = document.createElement("canvas");
-  canvas.width = layout.width;
-  canvas.height = layout.height;
+  canvas.width = frame.width;
+  canvas.height = frame.height;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = layout.background;
-  ctx.fillRect(0, 0, layout.width, layout.height);
+  ctx.fillStyle = frame.background;
+  ctx.fillRect(0, 0, frame.width, frame.height);
 
-  getSlots(layout, photos.length).forEach((slot, i) => drawCover(ctx, photos[i], slot, filterCss));
+  frame.slots.forEach((slot, i) => {
+    if (photos[i]) drawCover(ctx, photos[i].canvas, slot, filterCss);
+  });
 
-  if (frameSrc) {
-    const frame = await loadImage(frameSrc);
-    if (frame) ctx.drawImage(frame, 0, 0, layout.width, layout.height);
+  if (frame.src) {
+    const overlay = await loadImage(frame.src);
+    if (overlay) ctx.drawImage(overlay, 0, 0, frame.width, frame.height);
   }
   return canvas;
 }
