@@ -1,4 +1,6 @@
-export type Slot = { x: number; y: number; width: number; height: number };
+export type Rect = { x: number; y: number; width: number; height: number };
+
+export type FrameOption = { id: string; name: string; src: string | null };
 
 export type LayoutPreset = {
   id: "strip" | "grid" | "single";
@@ -6,51 +8,43 @@ export type LayoutPreset = {
   /** Ukuran output final dalam px. */
   width: number;
   height: number;
-  /** Posisi tiap foto; jumlah slot = jumlah foto. Foto di-center-crop ke rasio slot. */
-  slots: Slot[];
+  /** Area tempat foto disusun; sisa di luar area buat logo/teks di frame. */
+  area: Rect;
+  columns: number;
+  gap: number;
+  shots: { min: number; max: number; default: number };
   /** Frame overlay PNG transparan seukuran output, taruh di /public/frames/. */
-  frame?: string;
+  frames: FrameOption[];
   background: string;
 };
 
-const PAD = 40;
-
-// Strip 2x6 inci @300dpi: 600x1800, 4 foto ditumpuk, sisa bawah buat logo/teks.
-const stripSlotW = 600 - PAD * 2;
-const stripSlotH = 360;
-const stripGap = 24;
-
-// Grid 4R: 1200x1800, 2x2, sisa bawah buat logo/teks.
-const gridSlotW = (1200 - PAD * 3) / 2;
-const gridSlotH = 700;
+const NO_FRAME: FrameOption = { id: "none", name: "Tanpa frame", src: null };
 
 export const LAYOUTS: LayoutPreset[] = [
   {
+    // 2x6 inci @300dpi
     id: "strip",
-    name: "Strip 4 foto",
+    name: "Strip",
     width: 600,
     height: 1800,
-    slots: Array.from({ length: 4 }, (_, i) => ({
-      x: PAD,
-      y: PAD + i * (stripSlotH + stripGap),
-      width: stripSlotW,
-      height: stripSlotH,
-    })),
-    frame: "/frames/strip.png",
+    area: { x: 40, y: 40, width: 520, height: 1512 },
+    columns: 1,
+    gap: 24,
+    shots: { min: 1, max: 4, default: 4 },
+    frames: [NO_FRAME, { id: "strip", name: "Momenta", src: "/frames/strip.png" }],
     background: "#ffffff",
   },
   {
+    // 4R
     id: "grid",
     name: "Grid 2×2",
     width: 1200,
     height: 1800,
-    slots: [0, 1, 2, 3].map((i) => ({
-      x: PAD + (i % 2) * (gridSlotW + PAD),
-      y: PAD + Math.floor(i / 2) * (gridSlotH + PAD),
-      width: gridSlotW,
-      height: gridSlotH,
-    })),
-    frame: "/frames/grid.png",
+    area: { x: 40, y: 40, width: 1120, height: 1440 },
+    columns: 2,
+    gap: 40,
+    shots: { min: 4, max: 4, default: 4 },
+    frames: [NO_FRAME, { id: "grid", name: "Momenta", src: "/frames/grid.png" }],
     background: "#ffffff",
   },
   {
@@ -58,12 +52,30 @@ export const LAYOUTS: LayoutPreset[] = [
     name: "Single",
     width: 1200,
     height: 1800,
-    slots: [{ x: PAD, y: PAD, width: 1200 - PAD * 2, height: 1500 }],
-    frame: "/frames/single.png",
+    area: { x: 40, y: 40, width: 1120, height: 1500 },
+    columns: 1,
+    gap: 0,
+    shots: { min: 1, max: 1, default: 1 },
+    frames: [NO_FRAME, { id: "single", name: "Momenta", src: "/frames/single.png" }],
     background: "#ffffff",
   },
 ];
 
 export function getLayout(id: LayoutPreset["id"]): LayoutPreset {
   return LAYOUTS.find((l) => l.id === id) ?? LAYOUTS[0];
+}
+
+/** Posisi tiap foto untuk jumlah foto tertentu. Foto di-center-crop ke rasio slot. */
+export function getSlots(layout: LayoutPreset, count: number): Rect[] {
+  const { area, columns, gap } = layout;
+  const cols = Math.min(columns, count);
+  const rows = Math.ceil(count / cols);
+  const width = (area.width - gap * (cols - 1)) / cols;
+  const height = (area.height - gap * (rows - 1)) / rows;
+  return Array.from({ length: count }, (_, i) => ({
+    x: area.x + (i % cols) * (width + gap),
+    y: area.y + Math.floor(i / cols) * (height + gap),
+    width,
+    height,
+  }));
 }

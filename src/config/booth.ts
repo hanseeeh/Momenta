@@ -1,10 +1,9 @@
 export const BOOTH = {
-  countdownSeconds: 3,
-  /** Jeda antar foto setelah shutter (ms). */
-  shotIntervalMs: 1200,
-  minShots: 1,
-  maxShots: 4,
+  countdownOptions: [3, 5, 10],
+  defaultCountdown: 3,
+  /** Jeda setelah tiap shutter sebelum countdown foto berikutnya (ms). */
+  shotIntervalMs: 900,
   gif: { maxWidth: 600, frameDelayMs: 500 },
-  export: { pngPixelRatio: 1 }, // stage sudah di ukuran output, jadi 1 = resolusi penuh
+  /** Kalau file tidak ada, dipakai bunyi shutter sintetis. */
   shutterSound: "/sounds/shutter.mp3",
 } as const;
