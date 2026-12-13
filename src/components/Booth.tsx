@@ -3,102 +3,91 @@
 import { useState } from "react";
 import { BOOTH } from "@/config/booth";
 import { DEFAULT_FILTER_ID } from "@/config/filters";
-import { LAYOUTS, type LayoutPreset } from "@/config/layouts";
+import { FRAMES, getFrame } from "@/config/frames";
 import type { Photo } from "@/lib/compose";
 import { toggleFullscreen } from "@/lib/browser";
-import HomeScreen from "./HomeScreen";
+import StepHeader from "./StepHeader";
+import FrameScreen from "./FrameScreen";
 import CaptureScreen from "./CaptureScreen";
-import ReviewScreen from "./ReviewScreen";
-import EditScreen from "./EditScreen";
+import FinishScreen from "./FinishScreen";
 
 export type Settings = {
-  layoutId: LayoutPreset["id"];
-  shots: number;
+  frameId: string;
   countdown: number;
   filterId: string;
 };
 
-type Step = "home" | "capture" | "review" | "edit";
+type Step = "frame" | "capture" | "finish";
+const STEP_INDEX: Record<Step, number> = { frame: 0, capture: 1, finish: 2 };
 
 const DEFAULT_SETTINGS: Settings = {
-  layoutId: LAYOUTS[0].id,
-  shots: LAYOUTS[0].shots.default,
+  frameId: FRAMES[0].id,
   countdown: BOOTH.defaultCountdown,
   filterId: DEFAULT_FILTER_ID,
 };
 
 export default function Booth() {
-  const [step, setStep] = useState<Step>("home");
+  const [step, setStep] = useState<Step>("frame");
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [photos, setPhotos] = useState<(Photo | null)[]>([]);
-  const [targets, setTargets] = useState<number[]>([]);
+
+  const frame = getFrame(settings.frameId);
+  const setFilter = (filterId: string) => setSettings((s) => ({ ...s, filterId }));
 
   const reset = () => {
-    setStep("home");
+    setStep("frame");
     setPhotos([]);
-    setTargets([]);
     setSettings((s) => ({ ...s, filterId: DEFAULT_FILTER_ID }));
   };
 
-  const startCapture = (indices: number[]) => {
-    setTargets(indices);
-    setStep("capture");
-  };
-
   return (
-    <div className="relative flex h-dvh w-full flex-col overflow-hidden">
-      <div className="absolute right-4 top-4 z-30 flex gap-2">
-        <button className="btn-ghost" onClick={toggleFullscreen} title="Fullscreen (F)">
-          ⛶
-        </button>
-        {step !== "home" && (
-          <button className="btn-ghost" onClick={reset} title="Reset ke awal">
-            ↺ Reset
+    <div className="flex h-dvh w-full flex-col gap-4 overflow-hidden p-5">
+      <header className="flex shrink-0 items-center justify-between gap-4">
+        <div className="text-2xl font-black tracking-tight text-accent">
+          momenta<span className="text-foreground/40">.booth</span>
+        </div>
+        <StepHeader current={STEP_INDEX[step]} />
+        <div className="flex gap-2">
+          <button className="btn-ghost px-3" onClick={toggleFullscreen} title="Fullscreen">
+            ⛶
           </button>
-        )}
-      </div>
+          {step !== "frame" && (
+            <button className="btn-ghost" onClick={reset} title="Ulang dari awal">
+              ↺ Ulang
+            </button>
+          )}
+        </div>
+      </header>
 
-      {step === "home" && (
-        <HomeScreen
+      {step === "frame" && (
+        <FrameScreen
           settings={settings}
           onChange={setSettings}
-          onStart={() => {
-            setPhotos(Array(settings.shots).fill(null));
-            startCapture(Array.from({ length: settings.shots }, (_, i) => i));
+          onNext={() => {
+            setPhotos(Array(frame.slots.length).fill(null));
+            setStep("capture");
           }}
         />
       )}
 
       {step === "capture" && (
         <CaptureScreen
+          frame={frame}
           settings={settings}
-          targets={targets}
-          total={settings.shots}
-          onFilterChange={(filterId) => setSettings((s) => ({ ...s, filterId }))}
-          onShot={(index, photo) =>
-            setPhotos((prev) => prev.map((p, i) => (i === index ? photo : p)))
-          }
-          onDone={() => setStep("review")}
-          onCancel={reset}
-        />
-      )}
-
-      {step === "review" && (
-        <ReviewScreen
           photos={photos}
-          settings={settings}
-          onRetake={(i) => startCapture([i])}
-          onRetakeAll={() => startCapture(photos.map((_, i) => i))}
-          onNext={() => setStep("edit")}
+          onFilterChange={setFilter}
+          onAccept={(index, photo) => setPhotos((prev) => prev.map((p, i) => (i === index ? photo : p)))}
+          onDone={() => setStep("finish")}
+          onBack={reset}
         />
       )}
 
-      {step === "edit" && (
-        <EditScreen
-          photos={photos.filter((p): p is Photo => p !== null)}
+      {step === "finish" && (
+        <FinishScreen
+          frame={frame}
           settings={settings}
-          onFilterChange={(filterId) => setSettings((s) => ({ ...s, filterId }))}
-          onBack={() => setStep("review")}
+          photos={photos.filter((p): p is Photo => p !== null)}
+          onFilterChange={setFilter}
           onDone={reset}
         />
       )}
