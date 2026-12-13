@@ -1,0 +1,61 @@
+import { BOOTH } from "@/config/booth";
+
+export function downloadUrl(url: string, filename: string) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+export function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  downloadUrl(url, filename);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function timestampName(ext: string) {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `momenta-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.${ext}`;
+}
+
+let audioCtx: AudioContext | null = null;
+
+/** Bunyi shutter sintetis, dipakai kalau file shutter belum ada. */
+function synthShutter() {
+  audioCtx ??= new AudioContext();
+  const ctx = audioCtx;
+  const len = Math.floor(ctx.sampleRate * 0.12);
+  const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buffer.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.6;
+  src.connect(gain).connect(ctx.destination);
+  src.start();
+}
+
+let shutterAvailable: boolean | null = null;
+
+export function playShutter() {
+  if (shutterAvailable === false) return synthShutter();
+  const audio = new Audio(BOOTH.shutterSound);
+  audio
+    .play()
+    .then(() => {
+      shutterAvailable = true;
+    })
+    .catch(() => {
+      shutterAvailable = false;
+      synthShutter();
+    });
+}
+
+export function toggleFullscreen() {
+  if (document.fullscreenElement) void document.exitFullscreen();
+  else void document.documentElement.requestFullscreen();
+}
