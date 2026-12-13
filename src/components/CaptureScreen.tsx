@@ -1,45 +1,50 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
-import { BOOTH } from "@/config/booth";
 import { getFilter } from "@/config/filters";
-import { getLayout, getSlots } from "@/config/layouts";
+import type { FrameDef } from "@/config/frames";
 import { grabFrame, type Photo } from "@/lib/compose";
 import { playShutter } from "@/lib/browser";
 import FilterBar from "./FilterBar";
+import FramePreview, { FitBox } from "./FramePreview";
 import type { Settings } from "./Booth";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+type Phase = "idle" | "countdown" | "review";
+
 export default function CaptureScreen({
+  frame,
   settings,
-  targets,
-  total,
+  photos,
   onFilterChange,
-  onShot,
+  onAccept,
   onDone,
-  onCancel,
+  onBack,
 }: {
+  frame: FrameDef;
   settings: Settings;
-  targets: number[];
-  total: number;
+  photos: (Photo | null)[];
   onFilterChange: (id: string) => void;
-  onShot: (index: number, photo: Photo) => void;
+  onAccept: (index: number, photo: Photo) => void;
   onDone: () => void;
-  onCancel: () => void;
+  onBack: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const aliveRef = useRef(true);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [running, setRunning] = useState(false);
+  const [index, setIndex] = useState(() => Math.max(0, photos.findIndex((p) => !p)));
+  const [phase, setPhase] = useState<Phase>("idle");
   const [count, setCount] = useState<number | null>(null);
-  const [current, setCurrent] = useState(0);
+  const [pending, setPending] = useState<Photo | null>(null);
   const [flashKey, setFlashKey] = useState(0);
 
-  const slot = getSlots(getLayout(settings.layoutId), total)[0];
+  const total = frame.slots.length;
+  const slot = frame.slots[index];
   const filterCss = getFilter(settings.filterId).css;
-  const isRetake = targets.length < total;
+  const isLast = index === total - 1;
 
   useEffect(() => {
     aliveRef.current = true;
@@ -76,94 +81,150 @@ export default function CaptureScreen({
     };
   }, []);
 
-  const run = async () => {
+  const shoot = async () => {
     const video = videoRef.current;
-    if (!ready || running || !video) return;
-    setRunning(true);
-    for (let n = 0; n < targets.length; n++) {
-      setCurrent(n);
-      for (let c = settings.countdown; c > 0; c--) {
-        setCount(c);
-        await sleep(1000);
-        if (!aliveRef.current) return;
-      }
-      setCount(null);
-      setFlashKey((k) => k + 1);
-      playShutter();
-      onShot(targets[n], grabFrame(video));
-      await sleep(BOOTH.shotIntervalMs);
+    if (!ready || phase === "countdown" || !video) return;
+    setPending(null);
+    setPhase("countdown");
+    for (let c = settings.countdown; c > 0; c--) {
+      setCount(c);
+      await sleep(1000);
       if (!aliveRef.current) return;
     }
-    onDone();
+    setCount(null);
+    setFlashKey((k) => k + 1);
+    playShutter();
+    setPending(grabFrame(video));
+    setPhase("review");
   };
 
-  const runRef = useRef(run);
-  useEffect(() => {
-    runRef.current = run;
-  });
+  const accept = () => {
+    if (phase !== "review" || !pending) return;
+    onAccept(index, pending);
+    setPending(null);
+    setPhase("idle");
+    if (isLast) onDone();
+    else setIndex(index + 1);
+  };
 
+  // Shortcut: spasi = jepret / oke, R = retake.
+  const keysRef = useRef({ shoot, accept, phase });
+  useEffect(() => {
+    keysRef.current = { shoot, accept, phase };
+  });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const k = keysRef.current;
       if (e.code === "Space" || e.code === "Enter") {
         e.preventDefault();
-        void runRef.current();
+        if (k.phase === "review") k.accept();
+        else void k.shoot();
       }
-      if (e.code === "Escape") onCancel();
+      if (e.code === "KeyR" && k.phase === "review") void k.shoot();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  }, []);
+
+  const shown = photos.map((p, i) => (i === index && pending ? pending : p));
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 p-6">
-      <div
-        className="relative overflow-hidden rounded-2xl bg-black shadow-2xl"
-        style={{ aspectRatio: `${slot.width} / ${slot.height}`, height: "min(72dvh, 900px)", maxWidth: "90vw" }}
-      >
-        <video
-          ref={videoRef}
-          playsInline
-          muted
-          className="h-full w-full object-cover"
-          style={{ filter: filterCss, transform: "scaleX(-1)" }}
-        />
-
-        {!ready && !error && (
-          <div className="absolute inset-0 grid place-items-center opacity-60">Membuka kamera…</div>
-        )}
-        {error && (
-          <div className="absolute inset-0 grid place-items-center p-8 text-center text-red-300">
-            {error}
-          </div>
-        )}
-
-        {count !== null && (
-          <div
-            key={`count-${count}`}
-            className="countdown absolute inset-0 grid place-items-center text-[12rem] font-black text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]"
-          >
-            {count}
-          </div>
-        )}
-        {flashKey > 0 && <div key={`flash-${flashKey}`}className="flash pointer-events-none absolute inset-0 bg-white" />}
-
-        {running && (
-          <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-black/50 px-4 py-1 text-sm">
-            {isRetake ? `Retake foto ${targets[0] + 1}` : `Foto ${current + 1} / ${targets.length}`}
-          </div>
-        )}
-      </div>
-
-      <FilterBar value={settings.filterId} onChange={onFilterChange} disabled={running} />
-
-      {!running && (
-        <div className="flex flex-col items-center gap-2">
-          <button className="btn-primary text-xl" disabled={!ready} onClick={() => void run()}>
-            {isRetake ? "Retake" : `Ambil ${targets.length} foto`}
-          </button>
-          <span className="text-sm opacity-40">Spasi = mulai · Esc = batal</span>
+    <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_340px] gap-4">
+      {/* Kamera */}
+      <section className="bento flex min-h-0 flex-col">
+        <div className="flex items-baseline justify-between">
+          <h2 className="bento-title">Foto {index + 1} dari {total}</h2>
+          <span className="text-sm text-foreground/50">
+            {phase === "review" ? "Oke atau ulang?" : "Lihat ke kamera"}
+          </span>
         </div>
-      )}
+        <div className="flex min-h-0 flex-1 items-center justify-center rounded-2xl bg-card-muted p-4">
+          <FitBox
+            ratio={slot.width / slot.height}
+            innerClassName="relative overflow-hidden rounded-2xl bg-black shadow-xl"
+          >
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              className="h-full w-full object-cover"
+              style={{ filter: filterCss, transform: "scaleX(-1)" }}
+            />
+
+            {pending && (
+              <img
+                src={pending.url}
+                alt="Hasil foto"
+                className="absolute inset-0 h-full w-full object-cover"
+                style={{ filter: filterCss }}
+              />
+            )}
+
+            {!ready && !error && (
+              <div className="absolute inset-0 grid place-items-center text-white/70">Membuka kamera…</div>
+            )}
+            {error && (
+              <div className="absolute inset-0 grid place-items-center p-8 text-center text-red-300">{error}</div>
+            )}
+            {count !== null && (
+              <div
+                key={`count-${count}`}
+                className="countdown absolute inset-0 grid place-items-center text-[12rem] font-black text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]"
+              >
+                {count}
+              </div>
+            )}
+            {flashKey > 0 && (
+              <div key={`flash-${flashKey}`} className="flash pointer-events-none absolute inset-0 bg-white" />
+            )}
+          </FitBox>
+        </div>
+      </section>
+
+      {/* Panel kanan */}
+      <aside className="flex min-h-0 flex-col gap-4">
+        <section className="bento flex min-h-0 flex-1 flex-col">
+          <h2 className="bento-title">Progress</h2>
+          <div className="flex min-h-0 flex-1 items-center justify-center">
+            <FramePreview
+              frame={frame}
+              photos={shown}
+              filterCss={filterCss}
+              activeSlot={index}
+             
+            />
+          </div>
+        </section>
+
+        <section className="bento">
+          <h2 className="bento-title">Filter</h2>
+          <FilterBar value={settings.filterId} onChange={onFilterChange} disabled={phase === "countdown"} />
+        </section>
+
+        <section className="bento flex flex-col gap-2">
+          {phase === "review" ? (
+            <>
+              <button className="btn-primary" onClick={accept}>
+                {isLast ? "Oke, selesai ✓" : "Oke, lanjut →"}
+              </button>
+              <button className="btn-ghost" onClick={() => void shoot()}>
+                ↻ Ulangi foto ini
+              </button>
+              <p className="text-center text-xs text-foreground/40">Spasi = oke · R = ulangi</p>
+            </>
+          ) : (
+            <>
+              <button className="btn-primary" disabled={!ready || phase === "countdown"} onClick={() => void shoot()}>
+                {phase === "countdown" ? "Siap-siap…" : "📸 Jepret"}
+              </button>
+              <button className="btn-ghost" disabled={phase === "countdown"} onClick={onBack}>
+                ← Ganti frame
+              </button>
+              <p className="text-center text-xs text-foreground/40">Spasi = jepret</p>
+            </>
+          )}
+        </section>
+      </aside>
     </main>
   );
 }
