@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type Konva from "konva";
 import { Image as KImage, Layer, Stage, Transformer } from "react-konva";
-import type { LayoutPreset } from "@/config/layouts";
 import { loadImage } from "@/lib/compose";
 import type { PlacedSticker } from "@/lib/stickers";
 import { STICKER_DRAG_TYPE } from "./sticker-drag";
@@ -86,7 +85,8 @@ export default function StickerEditor({
   onDropSticker,
   stageRef,
 }: {
-  layout: LayoutPreset;
+  /** Ukuran output penuh (px). */
+  layout: { width: number; height: number };
   base: HTMLCanvasElement | null;
   /** Skala tampilan; koordinat stiker tetap dalam ukuran output penuh. */
   scale: number;
