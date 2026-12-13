@@ -1,37 +1,58 @@
 @import "tailwindcss";
 
+/* Token tema: ganti di sini buat nyesuain desain booth. */
 :root {
-  --background: #0b0b0c;
-  --foreground: #f4f4f5;
-  --accent: #fbbf24;
+  --background: #dceaff;
+  --foreground: #0f1f3d;
+  --card: #ffffff;
+  --card-muted: #eef4ff;
+  --accent: #2f6fe4;
+  --accent-strong: #1f56c2;
+  --accent-soft: #cfe0ff;
+  --highlight: #ffd60a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-muted: var(--card-muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-highlight: var(--highlight);
   /* Font sistem: offline-safe. Ganti ke font brand lewat next/font/local nanti. */
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-sans: ui-rounded, "Nunito", "Segoe UI", system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(circle at 10% 0%, #ffffff 0, transparent 40%),
+    radial-gradient(circle at 100% 100%, #c2d8ff 0, transparent 45%),
+    var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
   user-select: none;
 }
 
 @layer components {
+  .bento {
+    @apply rounded-3xl bg-card p-5 shadow-[0_8px_30px_-12px_rgba(31,86,194,0.35)];
+  }
+  .bento-title {
+    @apply mb-3 text-sm font-bold uppercase tracking-wider text-accent;
+  }
   .btn-primary {
-    @apply rounded-full bg-amber-400 px-8 py-3 font-bold text-black transition hover:bg-amber-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply rounded-2xl bg-accent px-6 py-3 text-lg font-bold text-white shadow-lg shadow-accent/30 transition hover:bg-accent-strong active:scale-95 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-ghost {
-    @apply rounded-full border border-white/20 bg-white/5 px-5 py-2 font-medium transition hover:bg-white/15 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply rounded-2xl border-2 border-accent-soft bg-white px-5 py-2.5 font-semibold text-accent transition hover:bg-card-muted active:scale-95 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .chip {
-    @apply rounded-full border border-white/15 px-3 py-1.5 text-sm transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply rounded-full border-2 border-accent-soft bg-white px-3 py-1.5 text-sm font-semibold transition hover:bg-card-muted disabled:cursor-not-allowed disabled:opacity-40;
   }
   .chip-active {
-    @apply border-amber-400 bg-amber-400 font-semibold text-black hover:bg-amber-300;
+    @apply border-accent bg-accent text-white hover:bg-accent-strong;
   }
 }
 
