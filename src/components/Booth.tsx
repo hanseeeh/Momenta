@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { BOOTH } from "@/config/booth";
 import { DEFAULT_FILTER_ID } from "@/config/filters";
 import { FRAMES, getFrame } from "@/config/frames";
 import type { Photo } from "@/lib/compose";
@@ -14,7 +13,6 @@ import FinishScreen from "./FinishScreen";
 
 export type Settings = {
   frameId: string;
-  countdown: number;
   filterId: string;
 };
 
@@ -23,7 +21,6 @@ const STEP_INDEX: Record<Exclude<Step, "welcome">, number> = { frame: 0, capture
 
 const DEFAULT_SETTINGS: Settings = {
   frameId: FRAMES[0].id,
-  countdown: BOOTH.defaultCountdown,
   filterId: DEFAULT_FILTER_ID,
 };
 

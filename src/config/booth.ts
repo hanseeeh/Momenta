@@ -1,8 +1,6 @@
 export const BOOTH = {
-  countdownOptions: [3, 5, 10],
-  defaultCountdown: 3,
-  /** Jeda setelah tiap shutter sebelum countdown foto berikutnya (ms). */
-  shotIntervalMs: 900,
+  /** Hitung mundur sebelum tiap jepretan (detik). */
+  countdownSeconds: 5,
   gif: { maxWidth: 600, frameDelayMs: 500 },
   /** Kalau file tidak ada, dipakai bunyi shutter sintetis. */
   shutterSound: "/sounds/shutter.mp3",

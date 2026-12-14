@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
+import { BOOTH } from "@/config/booth";
 import { getFilter } from "@/config/filters";
 import type { FrameDef } from "@/config/frames";
 import { grabFrame, type Photo } from "@/lib/compose";
@@ -86,7 +87,7 @@ export default function CaptureScreen({
     if (!ready || phase === "countdown" || !video) return;
     setPending(null);
     setPhase("countdown");
-    for (let c = settings.countdown; c > 0; c--) {
+    for (let c = BOOTH.countdownSeconds; c > 0; c--) {
       setCount(c);
       await sleep(1000);
       if (!aliveRef.current) return;

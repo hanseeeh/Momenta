@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BOOTH } from "@/config/booth";
 import { FRAMES, getFrame } from "@/config/frames";
 import FramePreview from "./FramePreview";
 import type { Settings } from "./Booth";
@@ -72,30 +71,13 @@ export default function FrameScreen({
         </div>
       </section>
 
-      {/* Setting + mulai */}
-      <section className="grid grid-cols-[auto_1fr] gap-4">
-        <div className="bento">
-          <h2 className="bento-title">Countdown</h2>
-          <div className="flex gap-2">
-            {BOOTH.countdownOptions.map((n) => (
-              <button
-                key={n}
-                onClick={() => onChange({ ...settings, countdown: n })}
-                className={`chip ${settings.countdown === n ? "chip-active" : ""}`}
-              >
-                {n} detik
-              </button>
-            ))}
-          </div>
-        </div>
-        <button
-          className="bento flex flex-col items-center justify-center bg-accent text-white transition hover:bg-accent-strong active:scale-[0.98]"
-          onClick={onNext}
-        >
-          <span className="text-3xl font-black">Mulai Foto →</span>
-          <span className="text-sm opacity-70">atau tekan spasi</span>
-        </button>
-      </section>
+      {/* Mulai */}
+      <button
+        className="bento flex items-center justify-center bg-accent py-8 text-white transition hover:bg-accent-strong active:scale-[0.98]"
+        onClick={onNext}
+      >
+        <span className="text-3xl font-black">Mulai Foto</span>
+      </button>
     </main>
   );
 }
