@@ -65,3 +65,42 @@ export async function composeFrame(
   }
   return canvas;
 }
+
+export async function composeStrips(
+  frame: FrameDef,
+  photos: Photo[],
+  order: number[],
+  filterCss: string,
+): Promise<HTMLCanvasElement> {
+  const [left, right] = await Promise.all([
+    composeFrame(frame, photos, filterCss),
+    composeFrame(frame, order.map((i) => photos[i]), filterCss),
+  ]);
+
+  const width = frame.width * 2;
+  const height = frame.height;
+  const margin = Math.round(frame.width * 0.03);
+  const gap = margin * 2;
+  const scale = (width - margin * 2 - gap) / width;
+  const stripW = frame.width * scale;
+  const stripH = frame.height * scale;
+  const top = (height - stripH) / 2;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(left, margin, top, stripW, stripH);
+  ctx.drawImage(right, margin + stripW + gap, top, stripW, stripH);
+
+  ctx.strokeStyle = "#b8b8b8";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([14, 10]);
+  ctx.beginPath();
+  ctx.moveTo(width / 2, 0);
+  ctx.lineTo(width / 2, height);
+  ctx.stroke();
+  return canvas;
+}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { FILTERS, getFilter } from "@/config/filters";
 import type { FrameDef } from "@/config/frames";
-import { composeFrame, type Photo } from "@/lib/compose";
+import { composeStrips, type Photo } from "@/lib/compose";
 import { downloadBlob, downloadUrl, printImage, timestampName } from "@/lib/browser";
 import { makeGif } from "@/lib/gif";
 import StripPair from "./StripPair";
@@ -32,11 +32,11 @@ export default function FinishScreen({
 
   useEffect(() => {
     let alive = true;
-    void composeFrame(frame, photos, filterCss).then((c) => alive && setBase(c));
+    void composeStrips(frame, photos, order, filterCss).then((c) => alive && setBase(c));
     return () => {
       alive = false;
     };
-  }, [frame, photos, filterCss]);
+  }, [frame, photos, order, filterCss]);
 
   useEffect(() => {
     let alive = true;
@@ -59,7 +59,7 @@ export default function FinishScreen({
   const doPrint = () => {
     if (!base) return;
     setPrinting(true);
-    printImage(base.toDataURL("image/png"), frame.width / frame.dpi, frame.height / frame.dpi);
+    printImage(base.toDataURL("image/png"), base.width / frame.dpi, base.height / frame.dpi);
     setTimeout(() => setPrinting(false), 1000);
   };
 
