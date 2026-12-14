@@ -36,13 +36,11 @@ export default function FramePreview({
   frame,
   photos = [],
   filterCss = "none",
-  activeSlot,
   className = "",
 }: {
   frame: FrameDef;
   photos?: (Photo | null)[];
   filterCss?: string;
-  activeSlot?: number;
   className?: string;
 }) {
   const pct = (v: number, total: number) => `${(v / total) * 100}%`;
@@ -77,17 +75,6 @@ export default function FramePreview({
         );
       })}
       {frame.src && <img src={frame.src} alt="" className="pointer-events-none absolute inset-0 h-full w-full" />}
-      {activeSlot !== undefined && frame.slots[activeSlot] && (
-        <div
-          className="pointer-events-none absolute animate-pulse rounded-lg ring-4 ring-highlight"
-          style={{
-            left: pct(frame.slots[activeSlot].x, frame.width),
-            top: pct(frame.slots[activeSlot].y, frame.height),
-            width: pct(frame.slots[activeSlot].width, frame.width),
-            height: pct(frame.slots[activeSlot].height, frame.height),
-          }}
-        />
-      )}
     </FitBox>
   );
 }

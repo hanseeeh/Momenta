@@ -76,12 +76,13 @@ export default function Booth() {
       {step === "capture" && (
         <CaptureScreen
           frame={frame}
-          settings={settings}
           photos={photos}
-          onFilterChange={setFilter}
           onAccept={(index, photo) => setPhotos((prev) => prev.map((p, i) => (i === index ? photo : p)))}
           onDone={() => setStep("finish")}
-          onBack={reset}
+          onBack={() => {
+            setPhotos([]);
+            setStep("frame");
+          }}
         />
       )}
 
