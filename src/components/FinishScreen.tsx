@@ -105,7 +105,7 @@ export default function FinishScreen({
         </section>
         <section className="bento">
           <h2 className="bento-title">Filter</h2>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="-m-1.5 grid max-h-[13.5rem] grid-cols-4 gap-2 overflow-y-auto p-1.5">
             {FILTERS.map((f) => {
               const active = f.id === settings.filterId;
               return (
