@@ -43,7 +43,7 @@ export default function FrameScreen({
         <div className="mt-4 flex items-baseline justify-between">
           <div className="text-2xl font-black">{frame.name}</div>
           <div className="text-sm text-foreground/50">
-            {frame.slots.length} foto · {(frame.width / frame.dpi).toFixed(0)}×{(frame.height / frame.dpi).toFixed(0)} inci
+            {frame.slots.length} foto · {Math.round((frame.width / frame.dpi) * 2.54)}×{Math.round((frame.height / frame.dpi) * 2.54)} cm
           </div>
         </div>
       </section>

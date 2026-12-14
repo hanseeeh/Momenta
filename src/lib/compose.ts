@@ -66,6 +66,18 @@ export async function composeFrame(
   return canvas;
 }
 
+export function renderPhoto(photo: Photo, filterCss: string): Promise<Blob> {
+  const canvas = document.createElement("canvas");
+  canvas.width = photo.canvas.width;
+  canvas.height = photo.canvas.height;
+  const ctx = canvas.getContext("2d")!;
+  ctx.filter = filterCss;
+  ctx.drawImage(photo.canvas, 0, 0);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob failed"))), "image/png"),
+  );
+}
+
 export async function composeStrips(
   frame: FrameDef,
   photos: Photo[],

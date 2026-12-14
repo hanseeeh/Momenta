@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import { FILTERS, getFilter } from "@/config/filters";
 import type { FrameDef } from "@/config/frames";
-import { composeStrips, type Photo } from "@/lib/compose";
-import { downloadBlob, downloadUrl, printImage, timestampName } from "@/lib/browser";
+import { composeStrips, renderPhoto, type Photo } from "@/lib/compose";
+import { downloadBlob, downloadUrl, timestampName } from "@/lib/browser";
 import { makeGif } from "@/lib/gif";
+import { canvasToPdf } from "@/lib/pdf";
+import PrintDialog from "./PrintDialog";
 import StripPair from "./StripPair";
 import type { Settings } from "./Booth";
 
@@ -28,7 +30,8 @@ export default function FinishScreen({
 
   const [base, setBase] = useState<HTMLCanvasElement | null>(null);
   const [gif, setGif] = useState<{ blob: Blob; url: string } | null>(null);
-  const [printing, setPrinting] = useState(false);
+  const [printPreview, setPrintPreview] = useState<string | null>(null);
+  const [savingPhotos, setSavingPhotos] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -56,15 +59,24 @@ export default function FinishScreen({
     };
   }, [frame, photos, filterCss]);
 
-  const doPrint = () => {
-    if (!base) return;
-    setPrinting(true);
-    printImage(base.toDataURL("image/png"), base.width / frame.dpi, base.height / frame.dpi);
-    setTimeout(() => setPrinting(false), 1000);
+  const printPng = () => {
+    if (printPreview) downloadUrl(printPreview, timestampName("png"));
+    setPrintPreview(null);
   };
 
-  const doDownloadPng = () => {
-    if (base) downloadUrl(base.toDataURL("image/png"), timestampName("png"));
+  const printPdf = () => {
+    if (base) downloadBlob(canvasToPdf(base, base.width / frame.dpi, base.height / frame.dpi), timestampName("pdf"));
+    setPrintPreview(null);
+  };
+
+  const savePhotos = async () => {
+    setSavingPhotos(true);
+    const stamp = timestampName("png").replace(/\.png$/, "");
+    for (const [i, photo] of photos.entries()) {
+      downloadBlob(await renderPhoto(photo, filterCss), `${stamp}-${i + 1}.png`);
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    setSavingPhotos(false);
   };
 
   return (
@@ -116,12 +128,12 @@ export default function FinishScreen({
           </div>
         </section>
         <section className="bento flex flex-col gap-2">
-          <button className="btn-primary anim-float h-14" disabled={!base || printing} onClick={doPrint}>
+          <button className="btn-primary anim-float h-14" disabled={!base} onClick={() => base && setPrintPreview(base.toDataURL("image/png"))}>
             Cetak
           </button>
           <div className="grid grid-cols-2 gap-2">
-            <button className="btn-ghost" disabled={!base} onClick={doDownloadPng}>
-              Simpan PNG
+            <button className="btn-ghost" disabled={savingPhotos} onClick={() => void savePhotos()}>
+              Simpan Foto
             </button>
             <button
               className="btn-ghost"
@@ -139,6 +151,9 @@ export default function FinishScreen({
           </button>
         </section>
       </aside>
+      {printPreview && (
+        <PrintDialog preview={printPreview} onPng={printPng} onPdf={printPdf} onClose={() => setPrintPreview(null)} />
+      )}
     </main>
   );
 }
