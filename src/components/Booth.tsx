@@ -11,6 +11,7 @@ import WelcomeScreen from "./WelcomeScreen";
 import FrameScreen from "./FrameScreen";
 import CaptureScreen from "./CaptureScreen";
 import FinishScreen from "./FinishScreen";
+import { asset } from "@/lib/asset";
 
 export type Settings = {
   frameId: string;
@@ -47,7 +48,7 @@ export default function Booth() {
       ) : (
         <header className="anim-fade-down flex shrink-0 items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 text-2xl font-black tracking-tight text-white drop-shadow">
-            <img src="/logo/momenta-mark.png" alt="" className="h-8 w-auto" />
+            <img src={asset("/logo/momenta-mark.png")} alt="" className="h-8 w-auto" />
             Momenta
           </div>
           <StepHeader current={STEP_INDEX[step]} />

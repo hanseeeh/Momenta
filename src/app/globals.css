@@ -24,7 +24,7 @@
 }
 
 body {
-  background: #1d3f7a url("/backgrounds/main_bg.png") center / cover no-repeat;
+  background: #1d3f7a url("../assets/main_bg.png") center / cover no-repeat;
   color: var(--foreground);
   font-family: var(--font-sans);
   user-select: none;

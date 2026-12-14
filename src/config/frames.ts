@@ -1,3 +1,5 @@
+import { asset } from "@/lib/asset";
+
 export type Rect = { x: number; y: number; width: number; height: number };
 
 export type FrameDef = {
@@ -14,7 +16,7 @@ export type FrameDef = {
 const strip = (id: string, name: string, slots: [number, number, number, number][]): FrameDef => ({
   id,
   name,
-  src: `/frames/${id}.png`,
+  src: asset(`/frames/${id}.png`),
   width: 600,
   height: 1800,
   background: "#ffffff",

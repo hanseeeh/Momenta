@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { asset } from "@/lib/asset";
 
 export default function WelcomeScreen({ onStart }: { onStart: () => void }) {
   const startRef = useRef(onStart);
@@ -24,7 +25,7 @@ export default function WelcomeScreen({ onStart }: { onStart: () => void }) {
       style={{ containerType: "inline-size" }}
     >
       <div className="anim-fade-down flex flex-col items-center gap-3 text-3xl font-black tracking-tight text-white/90 drop-shadow">
-        <img src="/logo/momenta-mark.png" alt="" className="anim-float h-24 w-auto" />
+        <img src={asset("/logo/momenta-mark.png")} alt="" className="anim-float h-24 w-auto" />
         Momenta
       </div>
       <div className="flex flex-col items-center gap-1">
