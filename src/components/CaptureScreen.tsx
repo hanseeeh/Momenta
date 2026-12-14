@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { BOOTH } from "@/config/booth";
 import type { FrameDef } from "@/config/frames";
 import { grabFrame, type Photo } from "@/lib/compose";
-import { playShutter } from "@/lib/browser";
+import { playShutter, primeShutter } from "@/lib/browser";
 import { FitBox } from "./FramePreview";
 import StripPair from "./StripPair";
 
@@ -78,6 +78,7 @@ export default function CaptureScreen({
   const shoot = async () => {
     const video = videoRef.current;
     if (!ready || phase === "countdown" || !video) return;
+    primeShutter();
     setPending(null);
     setPhase("countdown");
     for (let c = BOOTH.countdownSeconds; c > 0; c--) {
