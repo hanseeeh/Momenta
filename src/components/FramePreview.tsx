@@ -42,7 +42,7 @@ export default function FramePreview({
     <FitBox
       ratio={frame.width / frame.height}
       className={className}
-      innerClassName="relative overflow-hidden rounded-xl shadow-md"
+      innerClassName="relative overflow-hidden shadow-md"
       innerStyle={{ background: frame.background }}
     >
       {frame.slots.map((s, i) => {
