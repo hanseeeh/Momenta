@@ -84,6 +84,9 @@ export function printImage(url: string, widthIn: number, heightIn: number) {
 }
 
 export function toggleFullscreen() {
-  if (document.fullscreenElement) void document.exitFullscreen();
-  else void document.documentElement.requestFullscreen();
+  // Browser bisa nolak (mis. bukan dari klik user); jangan sampai jadi error di console.
+  const p = document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen({ navigationUI: "hide" });
+  p.catch(() => {});
 }
