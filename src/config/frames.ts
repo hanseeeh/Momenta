@@ -22,7 +22,22 @@ const strip = (id: string, name: string, slots: [number, number, number, number]
   slots: slots.map(([x, y, width, height]) => ({ x, y, width, height })),
 });
 
+const classic = (id: string, name: string, background: string): FrameDef => ({
+  id,
+  name,
+  src: null,
+  width: 600,
+  height: 1800,
+  background,
+  dpi: 300,
+  slots: [0, 1, 2, 3].map((i) => ({ x: 40, y: 40 + i * 420, width: 520, height: 390 })),
+});
+
 export const FRAMES: FrameDef[] = [
+  classic("classic-white", "Classic White", "#ffffff"),
+  classic("classic-black", "Classic Black", "#111111"),
+  classic("classic-pink", "Classic Pink", "#f7c6d4"),
+  classic("classic-blue", "Classic Blue", "#bcd6f5"),
   strip("boarding-pass", "Boarding Pass", [
     [67, 331, 466, 329],
     [67, 717, 466, 329],
