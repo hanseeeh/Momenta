@@ -35,10 +35,10 @@ body {
 
 @layer components {
   .bento {
-    @apply rounded-3xl bg-card p-5 shadow-[0_8px_30px_-12px_rgba(31,86,194,0.35)];
+    @apply rounded-[28px] bg-card/90 p-5 ring-1 ring-white/70 backdrop-blur-xl shadow-[0_24px_60px_-24px_rgba(8,24,64,0.6)];
   }
   .bento-title {
-    @apply mb-3 text-sm font-bold uppercase tracking-wider text-accent;
+    @apply mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground/50;
   }
   .btn-primary {
     @apply rounded-2xl bg-accent px-6 py-3 text-lg font-bold text-white shadow-lg shadow-accent/30 transition hover:bg-accent-strong active:scale-95 disabled:cursor-not-allowed disabled:opacity-40;
