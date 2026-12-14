@@ -49,21 +49,21 @@ export default function FrameScreen({
       </section>
       <section className="bento flex min-h-0 flex-col">
         <h2 className="bento-title">Pilih Frame</h2>
-        <div className="grid min-h-0 flex-1 auto-rows-[minmax(0,1fr)] grid-cols-3 gap-3 overflow-y-auto p-1.5">
+        <div className="grid min-h-0 flex-1 auto-rows-[15rem] grid-cols-3 content-start gap-3 overflow-y-auto p-1.5">
           {FRAMES.map((f) => {
             const active = f.id === frame.id;
             return (
               <button
                 key={f.id}
                 onClick={() => onChange({ ...settings, frameId: f.id })}
-                className={`flex min-h-48 flex-col items-center gap-2 rounded-2xl border-[3px] p-3 transition duration-200 hover:-translate-y-1 active:scale-95 ${
+                className={`flex min-w-0 flex-col items-center gap-2 rounded-2xl border-[3px] p-3 transition duration-200 hover:-translate-y-1 active:scale-95 ${
                   active ? "border-accent bg-card-muted" : "border-transparent bg-card-muted/50 hover:border-accent-soft"
                 }`}
               >
                 <div className="flex min-h-0 w-full flex-1 items-center justify-center">
                   <FramePreview frame={f} />
                 </div>
-                <span className="text-sm font-bold">{f.name}</span>
+                <span className="w-full truncate text-center text-sm font-bold">{f.name}</span>
               </button>
             );
           })}
