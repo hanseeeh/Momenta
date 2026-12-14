@@ -4,6 +4,7 @@ import { useState } from "react";
 import { DEFAULT_FILTER_ID } from "@/config/filters";
 import { FRAMES, getFrame } from "@/config/frames";
 import type { Photo } from "@/lib/compose";
+import { shuffledOrder } from "@/lib/strips";
 import FullscreenButton from "./FullscreenButton";
 import StepHeader from "./StepHeader";
 import WelcomeScreen from "./WelcomeScreen";
@@ -28,6 +29,8 @@ export default function Booth() {
   const [step, setStep] = useState<Step>("welcome");
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [photos, setPhotos] = useState<(Photo | null)[]>([]);
+  // Urutan foto di strip kedua, diacak sekali tiap sesi foto.
+  const [order, setOrder] = useState<number[]>([]);
 
   const frame = getFrame(settings.frameId);
   const setFilter = (filterId: string) => setSettings((s) => ({ ...s, filterId }));
@@ -68,6 +71,7 @@ export default function Booth() {
           onChange={setSettings}
           onNext={() => {
             setPhotos(Array(frame.slots.length).fill(null));
+            setOrder(shuffledOrder(frame.slots.length));
             setStep("capture");
           }}
         />
@@ -77,6 +81,7 @@ export default function Booth() {
         <CaptureScreen
           frame={frame}
           photos={photos}
+          order={order}
           onAccept={(index, photo) => setPhotos((prev) => prev.map((p, i) => (i === index ? photo : p)))}
           onDone={() => setStep("finish")}
           onBack={() => {

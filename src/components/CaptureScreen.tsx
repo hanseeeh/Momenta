@@ -6,37 +6,25 @@ import { BOOTH } from "@/config/booth";
 import type { FrameDef } from "@/config/frames";
 import { grabFrame, type Photo } from "@/lib/compose";
 import { playShutter } from "@/lib/browser";
-import FramePreview, { FitBox } from "./FramePreview";
+import { FitBox } from "./FramePreview";
+import StripPair from "./StripPair";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/** Jarak antar dua strip di preview review, relatif ke lebar satu strip. */
-const STRIP_GAP = 0.1;
-
-/** Urutan acak 0..n-1 yang dijamin beda dari urutan aslinya (kalau n > 1). */
-function shuffledOrder(n: number) {
-  const order = Array.from({ length: n }, (_, i) => i);
-  if (n < 2) return order;
-  do {
-    for (let i = n - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
-  } while (order.every((v, i) => v === i));
-  return order;
-}
 
 type Phase = "idle" | "countdown" | "review";
 
 export default function CaptureScreen({
   frame,
   photos,
+  order,
   onAccept,
   onDone,
   onBack,
 }: {
   frame: FrameDef;
   photos: (Photo | null)[];
+  /** Urutan foto di strip kedua. */
+  order: number[];
   onAccept: (index: number, photo: Photo) => void;
   onDone: () => void;
   onBack: () => void;
@@ -52,8 +40,6 @@ export default function CaptureScreen({
   const [flashKey, setFlashKey] = useState(0);
 
   const total = frame.slots.length;
-  // Strip kedua: foto yang sama, posisinya diacak (sekali per sesi foto).
-  const [order] = useState(() => shuffledOrder(total));
   const slot = frame.slots[index];
   const isLast = index === total - 1;
 
@@ -210,15 +196,7 @@ export default function CaptureScreen({
       {/* Review: foto langsung ditaruh di frame, 2 strip (strip kedua urutannya diacak) */}
       {phase === "review" && (
         <div className="flex min-h-0 w-full flex-1 items-center justify-center">
-          <FitBox ratio={(frame.width * (2 + STRIP_GAP)) / frame.height}>
-            <div
-              className="grid h-full grid-cols-2"
-              style={{ columnGap: `${(STRIP_GAP / (2 + STRIP_GAP)) * 100}%` }}
-            >
-              <FramePreview frame={frame} photos={shown} />
-              <FramePreview frame={frame} photos={order.map((i) => shown[i] ?? null)} />
-            </div>
-          </FitBox>
+          <StripPair frame={frame} photos={shown} order={order} />
         </div>
       )}
 
