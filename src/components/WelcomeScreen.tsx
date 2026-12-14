@@ -23,7 +23,10 @@ export default function WelcomeScreen({ onStart }: { onStart: () => void }) {
       className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 text-center text-white"
       style={{ containerType: "inline-size" }}
     >
-      <div className="text-3xl font-black tracking-tight text-white/80 drop-shadow">Momenta</div>
+      <div className="anim-fade-down flex flex-col items-center gap-3 text-3xl font-black tracking-tight text-white/90 drop-shadow">
+        <img src="/logo/momenta-mark.png" alt="" className="anim-float h-24 w-auto" />
+        Momenta
+      </div>
       <div className="flex flex-col items-center gap-1">
         <h1
           className="anim-drop whitespace-nowrap font-black leading-[0.9] tracking-tight [text-shadow:0_6px_30px_rgba(0,0,0,0.35)]"

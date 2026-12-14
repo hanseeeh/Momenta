@@ -45,8 +45,11 @@ export default function Booth() {
       {step === "welcome" ? (
         <FullscreenButton className="absolute right-5 top-5 z-10" />
       ) : (
-        <header className="flex shrink-0 items-center justify-between gap-4">
-          <div className="text-2xl font-black tracking-tight text-white drop-shadow">Momenta</div>
+        <header className="anim-fade-down flex shrink-0 items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 text-2xl font-black tracking-tight text-white drop-shadow">
+            <img src="/logo/momenta-mark.png" alt="" className="h-8 w-auto" />
+            Momenta
+          </div>
           <StepHeader current={STEP_INDEX[step]} />
           <div className="flex gap-2">
             <FullscreenButton />
