@@ -211,18 +211,18 @@ export default function FinishScreen({
           </button>
           <div className="grid grid-cols-2 gap-2">
             <button className="btn-ghost px-2" disabled={!base} onClick={doDownloadPng}>
-              ⬇ PNG
+              PNG
             </button>
             <button
               className="btn-ghost px-2"
               disabled={!gif}
               onClick={() => gif && downloadBlob(gif.blob, timestampName("gif"))}
             >
-              ⬇ GIF
+              GIF
             </button>
           </div>
           <button className="btn-ghost" onClick={onDone}>
-            Selesai ✓
+            Selesai
           </button>
         </section>
       </aside>
