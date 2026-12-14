@@ -96,6 +96,7 @@ export default function Booth() {
           frame={frame}
           settings={settings}
           photos={photos.filter((p): p is Photo => p !== null)}
+          order={order}
           onFilterChange={setFilter}
           onDone={reset}
         />
