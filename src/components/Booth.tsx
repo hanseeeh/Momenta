@@ -5,8 +5,9 @@ import { BOOTH } from "@/config/booth";
 import { DEFAULT_FILTER_ID } from "@/config/filters";
 import { FRAMES, getFrame } from "@/config/frames";
 import type { Photo } from "@/lib/compose";
-import { toggleFullscreen } from "@/lib/browser";
+import FullscreenButton from "./FullscreenButton";
 import StepHeader from "./StepHeader";
+import WelcomeScreen from "./WelcomeScreen";
 import FrameScreen from "./FrameScreen";
 import CaptureScreen from "./CaptureScreen";
 import FinishScreen from "./FinishScreen";
@@ -17,8 +18,8 @@ export type Settings = {
   filterId: string;
 };
 
-type Step = "frame" | "capture" | "finish";
-const STEP_INDEX: Record<Step, number> = { frame: 0, capture: 1, finish: 2 };
+type Step = "welcome" | "frame" | "capture" | "finish";
+const STEP_INDEX: Record<Exclude<Step, "welcome">, number> = { frame: 0, capture: 1, finish: 2 };
 
 const DEFAULT_SETTINGS: Settings = {
   frameId: FRAMES[0].id,
@@ -27,37 +28,42 @@ const DEFAULT_SETTINGS: Settings = {
 };
 
 export default function Booth() {
-  const [step, setStep] = useState<Step>("frame");
+  const [step, setStep] = useState<Step>("welcome");
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [photos, setPhotos] = useState<(Photo | null)[]>([]);
 
   const frame = getFrame(settings.frameId);
   const setFilter = (filterId: string) => setSettings((s) => ({ ...s, filterId }));
 
+  /** Kembali ke halaman Welcome, siap buat tamu berikutnya. */
   const reset = () => {
-    setStep("frame");
+    setStep("welcome");
     setPhotos([]);
     setSettings((s) => ({ ...s, filterId: DEFAULT_FILTER_ID }));
   };
 
   return (
-    <div className="flex h-dvh w-full flex-col gap-4 overflow-hidden p-5">
-      <header className="flex shrink-0 items-center justify-between gap-4">
-        <div className="text-2xl font-black tracking-tight text-accent">
-          momenta<span className="text-foreground/40">.booth</span>
-        </div>
-        <StepHeader current={STEP_INDEX[step]} />
-        <div className="flex gap-2">
-          <button className="btn-ghost px-3" onClick={toggleFullscreen} title="Fullscreen">
-            ⛶
-          </button>
-          {step !== "frame" && (
-            <button className="btn-ghost" onClick={reset} title="Ulang dari awal">
-              ↺ Ulang
+    <div className="relative flex h-dvh w-full flex-col gap-4 overflow-hidden p-5">
+      {step === "welcome" ? (
+        <FullscreenButton className="absolute right-5 top-5 z-10" />
+      ) : (
+        <header className="flex shrink-0 items-center justify-between gap-4">
+          <div className="text-2xl font-black tracking-tight text-white drop-shadow">Momenta</div>
+          <StepHeader current={STEP_INDEX[step]} />
+          <div className="flex gap-2">
+            <FullscreenButton />
+            <button
+              className="h-11 border border-white/40 px-5 text-sm font-semibold uppercase tracking-widest text-white transition hover:border-white hover:bg-white hover:text-accent active:scale-95"
+              onClick={reset}
+              title="Batalkan sesi dan kembali ke awal"
+            >
+              Batal
             </button>
-          )}
-        </div>
-      </header>
+          </div>
+        </header>
+      )}
+
+      {step === "welcome" && <WelcomeScreen onStart={() => setStep("frame")} />}
 
       {step === "frame" && (
         <FrameScreen

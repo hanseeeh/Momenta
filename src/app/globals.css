@@ -26,10 +26,8 @@
 }
 
 body {
-  background:
-    radial-gradient(circle at 10% 0%, #ffffff 0, transparent 40%),
-    radial-gradient(circle at 100% 100%, #c2d8ff 0, transparent 45%),
-    var(--background);
+  /* Background utama booth; warna jadi fallback selama gambar belum ke-load. */
+  background: #1d3f7a url("/backgrounds/main_bg.png") center / cover no-repeat fixed;
   color: var(--foreground);
   font-family: var(--font-sans);
   user-select: none;
