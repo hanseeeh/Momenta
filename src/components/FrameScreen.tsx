@@ -32,12 +32,13 @@ export default function FrameScreen({
   }, []);
 
   return (
-    <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] gap-4">
-      {/* Preview besar */}
+    <main className="stagger grid min-h-0 flex-1 grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] gap-4">
       <section className="bento row-span-2 flex min-h-0 flex-col">
         <h2 className="bento-title">Preview</h2>
         <div className="flex min-h-0 flex-1 items-center justify-center rounded-2xl bg-card-muted p-6">
-          <FramePreview frame={frame} />
+          <div key={frame.id} className="anim-pop flex h-full w-full items-center justify-center">
+            <FramePreview frame={frame} />
+          </div>
         </div>
         <div className="mt-4 flex items-baseline justify-between">
           <div className="text-2xl font-black">{frame.name}</div>
@@ -48,14 +49,14 @@ export default function FrameScreen({
       </section>
       <section className="bento flex min-h-0 flex-col">
         <h2 className="bento-title">Pilih Frame</h2>
-        <div className="grid min-h-0 flex-1 auto-rows-[minmax(0,1fr)] grid-cols-3 gap-3 overflow-y-auto">
+        <div className="grid min-h-0 flex-1 auto-rows-[minmax(0,1fr)] grid-cols-3 gap-3 overflow-y-auto p-1.5">
           {FRAMES.map((f) => {
             const active = f.id === frame.id;
             return (
               <button
                 key={f.id}
                 onClick={() => onChange({ ...settings, frameId: f.id })}
-                className={`flex min-h-48 flex-col items-center gap-2 rounded-2xl border-[3px] p-3 transition ${
+                className={`flex min-h-48 flex-col items-center gap-2 rounded-2xl border-[3px] p-3 transition duration-200 hover:-translate-y-1 active:scale-95 ${
                   active ? "border-accent bg-card-muted" : "border-transparent bg-card-muted/50 hover:border-accent-soft"
                 }`}
               >
@@ -69,7 +70,7 @@ export default function FrameScreen({
         </div>
       </section>
       <button
-        className="bento flex items-center justify-center bg-accent py-8 text-white transition hover:bg-accent-strong active:scale-[0.98]"
+        className="bento flex items-center justify-center bg-accent py-8 text-white ring-0 transition duration-200 hover:-translate-y-1 hover:bg-accent-strong active:scale-[0.98]"
         onClick={onNext}
       >
         <span className="text-3xl font-black">Mulai Foto</span>

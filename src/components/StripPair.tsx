@@ -18,8 +18,13 @@ export default function StripPair({
   return (
     <FitBox ratio={(frame.width * (2 + GAP)) / frame.height}>
       <div className="grid h-full grid-cols-2" style={{ columnGap: `${(GAP / (2 + GAP)) * 100}%` }}>
-        <FramePreview frame={frame} photos={photos} filterCss={filterCss} />
-        <FramePreview frame={frame} photos={order.map((i) => photos[i] ?? null)} filterCss={filterCss} />
+        <FramePreview className="anim-strip-left" frame={frame} photos={photos} filterCss={filterCss} />
+        <FramePreview
+          className="anim-strip-right"
+          frame={frame}
+          photos={order.map((i) => photos[i] ?? null)}
+          filterCss={filterCss}
+        />
       </div>
     </FitBox>
   );

@@ -68,8 +68,7 @@ export default function FinishScreen({
   };
 
   return (
-    <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_380px] gap-4">
-      {/* Preview 2 strip */}
+    <main className="stagger grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_380px] gap-4">
       <section className="bento flex min-h-0 flex-col">
         <div className="flex items-baseline justify-between">
           <h2 className="bento-title">Preview</h2>
@@ -81,14 +80,12 @@ export default function FinishScreen({
           <StripPair frame={frame} photos={photos} order={order} filterCss={filterCss} />
         </div>
       </section>
-
-      <aside className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto_auto] gap-4">
-        {/* GIF */}
+      <aside className="stagger grid min-h-0 grid-rows-[minmax(0,1fr)_auto_auto] gap-4">
         <section className="bento flex min-h-0 flex-col">
           <h2 className="bento-title">GIF</h2>
           <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[22px] bg-card-muted">
             {gif ? (
-              <img src={gif.url} alt="Preview GIF" className="max-h-full max-w-full rounded-2xl" />
+              <img src={gif.url} alt="Preview GIF" className="anim-pop max-h-full max-w-full rounded-2xl" />
             ) : (
               <span className="text-sm text-foreground/50">Bikin GIF…</span>
             )}
@@ -100,10 +97,10 @@ export default function FinishScreen({
             {FILTERS.map((f) => {
               const active = f.id === settings.filterId;
               return (
-                <button key={f.id} onClick={() => onFilterChange(f.id)} className="group flex flex-col items-center gap-1">
+                <button key={f.id} onClick={() => onFilterChange(f.id)} className="group flex flex-col items-center gap-1 transition duration-200 hover:-translate-y-1 active:scale-90">
                   <span
                     className={`block aspect-square w-full overflow-hidden rounded-2xl ring-2 transition ${
-                      active ? "ring-accent" : "ring-transparent group-hover:ring-accent-soft"
+                      active ? "scale-105 ring-accent" : "ring-transparent group-hover:ring-accent-soft"
                     }`}
                   >
                     {photos[0] && (
@@ -119,7 +116,7 @@ export default function FinishScreen({
           </div>
         </section>
         <section className="bento flex flex-col gap-2">
-          <button className="btn-primary h-14" disabled={!base || printing} onClick={doPrint}>
+          <button className="btn-primary anim-float h-14" disabled={!base || printing} onClick={doPrint}>
             Cetak
           </button>
           <div className="grid grid-cols-2 gap-2">

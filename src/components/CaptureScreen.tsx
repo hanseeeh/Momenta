@@ -133,8 +133,7 @@ export default function CaptureScreen({
   const shown = photos.map((p, i) => (i === index && pending ? pending : p));
 
   return (
-    <main className="flex min-h-0 flex-1 flex-col items-center gap-3">
-      {/* Preview kamera di tengah (tetap ter-mount saat review biar stream tidak putus) */}
+    <main className="stagger flex min-h-0 flex-1 flex-col items-center gap-3">
       <div className={`min-h-0 w-full flex-1 items-center justify-center ${phase === "review" ? "hidden" : "flex"}`}>
         <FitBox
           ratio={slot.width / slot.height}
@@ -147,9 +146,7 @@ export default function CaptureScreen({
             className="h-full w-full object-cover"
             style={{ transform: "scaleX(-1)" }}
           />
-
-          {/* Progress: thumbnail tiap slot, menumpang di pojok preview */}
-          <div className="absolute left-4 top-4 z-10 flex items-center gap-3 rounded-2xl bg-black/45 px-3 py-2 text-white backdrop-blur">
+          <div className="absolute left-4 top-4 z-10 flex items-center gap-3 rounded-2xl bg-black/55 px-3 py-2 text-white">
             <span className="text-xs font-semibold uppercase tracking-[0.2em]">
               Foto {index + 1} / {total}
             </span>
@@ -161,7 +158,7 @@ export default function CaptureScreen({
                     i === index ? "border-highlight" : p ? "border-white/80" : "border-white/30 bg-white/10"
                   }`}
                 >
-                  {p ? <img src={p.url} alt="" className="h-full w-full object-cover" /> : i + 1}
+                  {p ? <img key={p.url} src={p.url} alt="" className="anim-photo h-full w-full object-cover" /> : i + 1}
                 </div>
               ))}
             </div>
@@ -175,7 +172,7 @@ export default function CaptureScreen({
           {count !== null && (
             <div
               key={`count-${count}`}
-              className="countdown absolute inset-0 grid place-items-center text-[12rem] font-black text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]"
+              className="countdown absolute inset-0 grid place-items-center text-[12rem] font-black text-white [text-shadow:0_4px_24px_rgba(0,0,0,0.6)]"
             >
               {count}
             </div>
@@ -193,7 +190,7 @@ export default function CaptureScreen({
 
       <div className="flex h-16 shrink-0 items-center gap-3">
         {phase === "review" ? (
-          <>
+          <div key="review" className="stagger flex items-center gap-3">
             <span className="mr-2 text-lg font-semibold text-white drop-shadow">
               Foto {index + 1} / {total} · Udah oke?
             </span>
@@ -203,9 +200,9 @@ export default function CaptureScreen({
             <button className="btn-primary h-14 min-w-44" onClick={accept}>
               {isLast ? "Selesai" : "Lanjut"}
             </button>
-          </>
+          </div>
         ) : phase === "countdown" ? (
-          <span className="text-lg font-semibold uppercase tracking-[0.2em] text-white drop-shadow">Siap-siap…</span>
+          <span className="anim-pop text-lg font-semibold uppercase tracking-[0.2em] text-white drop-shadow">Siap-siap…</span>
         ) : (
           <>
             {index === 0 && (

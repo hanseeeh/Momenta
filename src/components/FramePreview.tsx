@@ -61,7 +61,13 @@ export default function FramePreview({
             }}
           >
             {photo ? (
-              <img src={photo.url} alt="" className="h-full w-full object-cover" style={{ filter: filterCss }} />
+              <img
+                key={photo.url}
+                src={photo.url}
+                alt=""
+                className="anim-photo h-full w-full object-cover"
+                style={{ filter: filterCss }}
+              />
             ) : (
               <span className="text-[min(2.5vw,1.5rem)] font-black text-accent/50">{i + 1}</span>
             )}
