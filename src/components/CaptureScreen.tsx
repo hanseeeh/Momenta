@@ -1,6 +1,5 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
 import { BOOTH } from "@/config/booth";
 import type { FrameDef } from "@/config/frames";
@@ -23,7 +22,6 @@ export default function CaptureScreen({
 }: {
   frame: FrameDef;
   photos: (Photo | null)[];
-  /** Urutan foto di strip kedua. */
   order: number[];
   onAccept: (index: number, photo: Photo) => void;
   onDone: () => void;
@@ -45,7 +43,6 @@ export default function CaptureScreen({
 
   useEffect(() => {
     aliveRef.current = true;
-    // Flag lokal per efek: di StrictMode efek ini jalan dua kali.
     let alive = true;
     let stream: MediaStream | null = null;
     navigator.mediaDevices
@@ -89,7 +86,6 @@ export default function CaptureScreen({
       if (!aliveRef.current) return;
     }
     setCount(null);
-    // Kamera yang diblokir/privasi kadang "jalan" tapi tidak ngirim gambar (0×0).
     if (!video.videoWidth || !video.videoHeight) {
       setPhase("idle");
       setError("Kamera tidak mengirim gambar. Cek penutup kamera atau izin kamera di Windows, lalu muat ulang.");
@@ -101,7 +97,6 @@ export default function CaptureScreen({
     setPhase("review");
   };
 
-  // Ulangi: buang hasil, balik ke kamera; jepret lagi nunggu tombol Mulai Foto.
   const retake = () => {
     if (phase !== "review") return;
     setPending(null);
@@ -117,7 +112,6 @@ export default function CaptureScreen({
     else setIndex(index + 1);
   };
 
-  // Shortcut: spasi/enter = jepret / lanjut, R = ulangi.
   const keysRef = useRef({ shoot, accept, retake, phase });
   useEffect(() => {
     keysRef.current = { shoot, accept, retake, phase };
@@ -172,7 +166,6 @@ export default function CaptureScreen({
               ))}
             </div>
           </div>
-
           {!ready && !error && (
             <div className="absolute inset-0 grid place-items-center text-white/70">Membuka kamera…</div>
           )}
@@ -192,15 +185,12 @@ export default function CaptureScreen({
           )}
         </FitBox>
       </div>
-
-      {/* Review: foto langsung ditaruh di frame, 2 strip (strip kedua urutannya diacak) */}
       {phase === "review" && (
         <div className="flex min-h-0 w-full flex-1 items-center justify-center">
           <StripPair frame={frame} photos={shown} order={order} />
         </div>
       )}
 
-      {/* Aksi */}
       <div className="flex h-16 shrink-0 items-center gap-3">
         {phase === "review" ? (
           <>

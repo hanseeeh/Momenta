@@ -29,13 +29,11 @@ export default function Booth() {
   const [step, setStep] = useState<Step>("welcome");
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [photos, setPhotos] = useState<(Photo | null)[]>([]);
-  // Urutan foto di strip kedua, diacak sekali tiap sesi foto.
   const [order, setOrder] = useState<number[]>([]);
 
   const frame = getFrame(settings.frameId);
   const setFilter = (filterId: string) => setSettings((s) => ({ ...s, filterId }));
 
-  /** Kembali ke halaman Welcome, siap buat tamu berikutnya. */
   const reset = () => {
     setStep("welcome");
     setPhotos([]);

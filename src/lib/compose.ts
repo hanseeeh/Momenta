@@ -1,11 +1,9 @@
 import type { FrameDef, Rect } from "@/config/frames";
 
-/** Foto mentah (tidak di-mirror, tanpa filter) + data URL buat thumbnail. */
 export type Photo = { canvas: HTMLCanvasElement; url: string };
 
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
 
-/** Load gambar sekali; resolve null kalau file tidak ada. */
 export function loadImage(src: string): Promise<HTMLImageElement | null> {
   let p = imageCache.get(src);
   if (!p) {
@@ -20,7 +18,6 @@ export function loadImage(src: string): Promise<HTMLImageElement | null> {
   return p;
 }
 
-/** Ambil frame video apa adanya (tidak di-mirror, tanpa filter). */
 export function grabFrame(video: HTMLVideoElement): Photo {
   const canvas = document.createElement("canvas");
   canvas.width = video.videoWidth;
@@ -29,7 +26,6 @@ export function grabFrame(video: HTMLVideoElement): Photo {
   return { canvas, url: canvas.toDataURL("image/jpeg", 0.85) };
 }
 
-/** Gambar sumber ke rect tujuan dengan center-crop (setara object-fit: cover). */
 export function drawCover(
   ctx: CanvasRenderingContext2D,
   src: HTMLCanvasElement,
@@ -47,7 +43,6 @@ export function drawCover(
   ctx.restore();
 }
 
-/** Foto di slot masing-masing + overlay frame, ukuran output penuh. Stiker ditambah di editor. */
 export async function composeFrame(
   frame: FrameDef,
   photos: Photo[],

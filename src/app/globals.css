@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Token tema: ganti di sini buat nyesuain desain booth. */
 :root {
   --background: #dceaff;
   --foreground: #0f1f3d;
@@ -21,7 +20,6 @@
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
   --color-highlight: var(--highlight);
-  /* Font sistem: offline-safe. Ganti ke font brand lewat next/font/local nanti. */
   --font-sans: ui-rounded, "Nunito", "Segoe UI", system-ui, sans-serif;
 }
 

@@ -1,28 +1,16 @@
 export type Rect = { x: number; y: number; width: number; height: number };
 
-/**
- * Satu frame = satu desain jadi. PNG/SVG overlay seukuran output, dengan lubang
- * transparan di posisi `slots`. Jumlah slot = jumlah foto yang diambil.
- *
- * Nambah frame sendiri:
- * 1. Export desain sebagai PNG transparan (lubang foto transparan), taruh di /public/frames/.
- * 2. Tambah entri di bawah, isi `slots` dengan koordinat tiap lubang (px, dari pojok kiri atas).
- */
 export type FrameDef = {
   id: string;
   name: string;
-  /** Overlay frame; null = tanpa overlay, foto di atas `background`. */
   src: string | null;
   width: number;
   height: number;
-  /** Warna di bawah foto (kelihatan kalau overlay punya area transparan selain lubang). */
   background: string;
-  /** Resolusi cetak; ukuran fisik = width/dpi × height/dpi inci. */
   dpi: number;
   slots: Rect[];
 };
 
-/** Semua frame strip 2×6 inci @300dpi. */
 const strip = (id: string, name: string, slots: [number, number, number, number][]): FrameDef => ({
   id,
   name,

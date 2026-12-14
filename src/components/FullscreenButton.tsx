@@ -13,7 +13,6 @@ const isFullscreen = () => document.fullscreenElement !== null;
 export default function FullscreenButton({ className = "" }: { className?: string }) {
   const active = useSyncExternalStore(subscribe, isFullscreen, () => false);
 
-  // Shortcut F buat masuk/keluar fullscreen.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code === "KeyF" && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFullscreen();

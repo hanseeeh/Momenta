@@ -1,4 +1,3 @@
-/** Urutan acak 0..n-1 yang dijamin beda dari urutan aslinya (kalau n > 1). */
 export function shuffledOrder(n: number) {
   const order = Array.from({ length: n }, (_, i) => i);
   if (n < 2) return order;

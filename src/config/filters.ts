@@ -1,7 +1,6 @@
 export type FilterPreset = {
   id: string;
   name: string;
-  /** CSS filter string: dipakai di <video> (preview) dan ctx.filter (hasil). */
   css: string;
 };
 

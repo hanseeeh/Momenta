@@ -2,10 +2,8 @@ import type { FrameDef } from "@/config/frames";
 import type { Photo } from "@/lib/compose";
 import FramePreview, { FitBox } from "./FramePreview";
 
-/** Jarak antar dua strip, relatif ke lebar satu strip. */
 const GAP = 0.1;
 
-/** Dua strip berdampingan: kiri sesuai urutan foto, kanan pakai `order` (urutan acak). */
 export default function StripPair({
   frame,
   photos,

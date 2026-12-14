@@ -1,6 +1,5 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
 import { FILTERS, getFilter } from "@/config/filters";
 import type { FrameDef } from "@/config/frames";
@@ -21,7 +20,6 @@ export default function FinishScreen({
   frame: FrameDef;
   settings: Settings;
   photos: Photo[];
-  /** Urutan foto di strip kedua. */
   order: number[];
   onFilterChange: (id: string) => void;
   onDone: () => void;
@@ -32,7 +30,6 @@ export default function FinishScreen({
   const [gif, setGif] = useState<{ blob: Blob; url: string } | null>(null);
   const [printing, setPrinting] = useState(false);
 
-  // Hasil cetak resolusi penuh (satu strip), dibikin ulang tiap filter berubah.
   useEffect(() => {
     let alive = true;
     void composeFrame(frame, photos, filterCss).then((c) => alive && setBase(c));
@@ -41,7 +38,6 @@ export default function FinishScreen({
     };
   }, [frame, photos, filterCss]);
 
-  // GIF dibikin ulang (debounce) tiap filter berubah.
   useEffect(() => {
     let alive = true;
     const t = setTimeout(() => {
@@ -98,8 +94,6 @@ export default function FinishScreen({
             )}
           </div>
         </section>
-
-        {/* Filter: thumbnail foto pertama dengan tiap filter */}
         <section className="bento">
           <h2 className="bento-title">Filter</h2>
           <div className="grid grid-cols-4 gap-2">
@@ -124,8 +118,6 @@ export default function FinishScreen({
             })}
           </div>
         </section>
-
-        {/* Aksi */}
         <section className="bento flex flex-col gap-2">
           <button className="btn-primary h-14" disabled={!base || printing} onClick={doPrint}>
             Cetak

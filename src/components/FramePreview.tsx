@@ -1,11 +1,6 @@
-/* eslint-disable @next/next/no-img-element */
 import type { FrameDef } from "@/config/frames";
 import type { Photo } from "@/lib/compose";
 
-/**
- * Kotak dengan rasio tetap yang selalu muat (contain) di dalam parent-nya.
- * Parent harus punya ukuran (mis. flex-1 + min-h-0).
- */
 export function FitBox({
   ratio,
   className = "",
@@ -31,7 +26,6 @@ export function FitBox({
   );
 }
 
-/** Preview frame pakai DOM (bukan canvas): foto/placeholder di tiap slot, overlay di atas. */
 export default function FramePreview({
   frame,
   photos = [],

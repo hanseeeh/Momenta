@@ -46,8 +46,6 @@ export default function FrameScreen({
           </div>
         </div>
       </section>
-
-      {/* Pilihan frame */}
       <section className="bento flex min-h-0 flex-col">
         <h2 className="bento-title">Pilih Frame</h2>
         <div className="grid min-h-0 flex-1 auto-rows-[minmax(0,1fr)] grid-cols-3 gap-3 overflow-y-auto">
@@ -70,8 +68,6 @@ export default function FrameScreen({
           })}
         </div>
       </section>
-
-      {/* Mulai */}
       <button
         className="bento flex items-center justify-center bg-accent py-8 text-white transition hover:bg-accent-strong active:scale-[0.98]"
         onClick={onNext}

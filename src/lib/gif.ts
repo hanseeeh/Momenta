@@ -3,10 +3,6 @@ import { BOOTH } from "@/config/booth";
 import type { FrameDef } from "@/config/frames";
 import { drawCover, type Photo } from "./compose";
 
-/**
- * Tiap frame GIF = satu foto, rasio slot pertama.
- * Overlay frame tidak ikut karena desainnya untuk ukuran cetak penuh.
- */
 export async function makeGif(
   frame: FrameDef,
   photos: Photo[],
